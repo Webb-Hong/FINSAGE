@@ -1,0 +1,62 @@
+version: "3.9"
+
+# ── FinSage Docker Compose ────────────────────────────────────────────────────
+# Usage:
+#   docker compose up            # start both services
+#   docker compose up streamlit  # start only the Streamlit UI
+#   docker compose up api        # start only the FastAPI backend
+#
+# GPU requirement: NVIDIA Container Toolkit must be installed on host.
+# Install guide: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html
+#
+# Models and vectordb are mounted as volumes — they are NOT baked into the
+# image (too large). Run scripts/download_model.py on the host first.
+
+services:
+  streamlit:
+    build: .
+    container_name: finsage_streamlit
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models        # LLM weights (~15+ GB, mounted from host)
+      - ./data:/app/data            # vectordb + SQLite DB + raw data
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+    command: >
+      streamlit run frontend/Home.py
+      --server.port=8501
+      --server.address=0.0.0.0
+      --server.headless=true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: finsage_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped

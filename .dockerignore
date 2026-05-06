@@ -1,0 +1,39 @@
+# LLM model weights — too large to bake into image (mount as volumes instead)
+models/
+
+# ChromaDB vector store — mount as volume
+data/vectordb/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Git history
+.git/
+.gitignore
+
+# Environment files (passed via --env-file at runtime)
+.env
+*.env
+
+# Logs
+logs/
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+.pytest_cache/
+htmlcov/
+.coverage
